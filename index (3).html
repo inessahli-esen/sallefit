@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalleFit – Prototype MVP</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--ac:#22c55e;--tx:#f1f5f9;--mut:#94a3b8;--bd:#334155;--red:#f87171}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 24px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.logo{font-size:22px;font-weight:700}.logo span{color:var(--ac)}
+#who{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:6px;padding:10px 24px;border-bottom:1px solid var(--bd);overflow-x:auto}
+nav button{background:none;border:1px solid var(--bd);color:var(--mut);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;font:inherit;font-size:14px}
+nav button.on{background:var(--ac);color:#052e16;border-color:var(--ac);font-weight:700}
+main{max-width:960px;margin:0 auto;padding:24px}
+h2{margin:0 0 16px;font-size:20px}
+.sec{display:none}.sec.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px}
+.card h3{margin:0 0 8px}
+.price{font-size:26px;font-weight:700;color:var(--ac)}
+.price small{font-size:13px;color:var(--mut)}
+ul{padding-left:18px;color:var(--mut);font-size:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mut);margin-bottom:12px}
+input,select{padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.btn{background:var(--ac);color:#052e16;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.btn.sec2{background:none;border:1px solid var(--bd);color:var(--tx);font-weight:400}
+.btn:disabled{opacity:.5;cursor:default}
+form.card{max-width:480px}
+.err{color:var(--red);font-size:13px;min-height:16px;margin-bottom:6px}
+.ok{background:#14532d;border:1px solid var(--ac);padding:10px;border-radius:8px;margin-top:12px;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;margin-top:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);font-size:14px}
+th{color:var(--mut)}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.b-att{background:#713f12;color:#fde68a}.b-val{background:#14532d;color:#bbf7d0}.b-ref{background:#7f1d1d;color:#fecaca}
+.row{color:var(--mut);font-size:14px;margin-top:6px}.row b{color:var(--tx)}
+.big{font-size:56px;font-weight:800;line-height:1}
+.bar{height:12px;background:var(--bg);border-radius:999px;margin:14px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.t-low{background:#14532d;color:#bbf7d0}.t-mid{background:#713f12;color:#fde68a}.t-high{background:#7f1d1d;color:#fecaca}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.empty{color:var(--mut);padding:14px 0}
+#modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px}
+#modal.on{display:grid}
+.box2{background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:24px;max-width:420px;width:100%}
+.box2 h3{margin:0 0 10px;font-size:22px}
+.note{color:var(--mut);font-size:12px;margin-top:8px}
+@media(max-width:600px){main{padding:14px}th,td{padding:8px 6px;font-size:12px}header,nav{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">Salle<span>Fit</span></div><div id="who"></div></header>
+<nav id="nav"></nav>
+<main>
+
+<!-- 7 Inscription -->
+<section class="sec" id="s-compte">
+  <h2>Compte adhérent</h2>
+  <div id="c-info"></div>
+  <div class="two">
+    <form class="card" id="f-compte" novalidate>
+      <h3>Créer un compte</h3>
+      <label>Nom<input id="c-nom" placeholder="Ex : Ahmed Ben Ali"></label>
+      <label>Adresse e-mail<input id="c-email" type="email" placeholder="ahmed@mail.com"></label>
+      <label>Mot de passe (6 caractères min.)<input id="c-pw" type="password"></label>
+      <div class="err" id="c-err"></div>
+      <button class="btn" type="submit">Créer mon compte</button>
+      <div id="c-msg"></div>
+    </form>
+    <form class="card" id="f-login" novalidate>
+      <h3>Se connecter</h3>
+      <label>Adresse e-mail<input id="l-email" type="email"></label>
+      <label>Mot de passe<input id="l-pw" type="password"></label>
+      <div class="err" id="l-err"></div>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+  </div>
+</section>
+
+<!-- 8 Formules -->
+<section class="sec" id="s-formules">
+  <h2>Formules d'abonnement</h2>
+  <div class="grid" id="plans"></div>
+  <div class="card" style="margin-top:18px">
+    <div class="row" style="margin:0 0 8px">🛠️ Simulation gérant : disponibilité des formules</div>
+    <div id="dispo" style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px"></div>
+  </div>
+  <div class="note" id="loadtime"></div>
+</section>
+
+<!-- 9 Souscription -->
+<section class="sec" id="s-souscrire">
+  <h2>Souscrire à un abonnement en ligne</h2>
+  <form class="card" id="f-sub" novalidate>
+    <label>Formule<select id="sub-plan"></select></label>
+    <div class="err" id="sub-err"></div>
+    <button class="btn" type="submit">Envoyer ma demande</button>
+    <div id="sub-msg"></div>
+  </form>
+  <h2 style="margin-top:28px">Statut de mes demandes</h2>
+  <table><thead><tr><th>N°</th><th>Formule</th><th>Date</th><th>Statut</th><th></th></tr></thead><tbody id="sub-rows"></tbody></table>
+  <div class="note">Boutons « Valider / Refuser » = simulation du gestionnaire.</div>
+</section>
+
+<!-- 10 Paiements -->
+<section class="sec" id="s-paiements">
+  <h2>Suivi des paiements des adhérents <span style="font-size:13px;color:var(--mut)">(espace gérant)</span></h2>
+  <div class="grid" id="pay-sum"></div>
+  <div style="display:flex;gap:8px;margin-top:14px" id="pay-filter"></div>
+  <table><thead><tr><th>Réf.</th><th>Adhérent</th><th>Formule</th><th>Montant</th><th>Statut</th><th></th></tr></thead><tbody id="pay-rows"></tbody></table>
+  <div class="note">Les paiements en attente sont surlignés. Une demande d'abonnement validée crée un nouveau paiement en attente.</div>
+</section>
+
+<!-- 11 Cours -->
+<section class="sec" id="s-cours">
+  <h2>Cours collectifs disponibles</h2>
+  <div class="grid" id="cours"></div>
+</section>
+
+<!-- 12 Reservations -->
+<section class="sec" id="s-resa">
+  <h2>Mes réservations</h2>
+  <table><thead><tr><th>Cours</th><th>Date</th><th>Heure</th><th></th></tr></thead><tbody id="resa-rows"></tbody></table>
+</section>
+
+<!-- 13 / 14 Affluence -->
+<section class="sec" id="s-affluence">
+  <h2>Affluence de la salle</h2>
+  <div class="two">
+    <div class="card">
+      <h3 style="color:var(--mut);font-size:16px">👤 Vue adhérent</h3>
+      <div class="big" id="a-val">—</div>
+      <div class="row">personnes présentes (capacité : 60)</div>
+      <div class="bar"><i id="a-bar"></i></div>
+      <span class="badge" id="a-tag"></span>
+      <div class="row" id="a-time">Aucune mise à jour pour le moment.</div>
+    </div>
+    <form class="card" id="f-aff" novalidate>
+      <h3 style="color:var(--mut);font-size:16px">🛠️ Espace gérant</h3>
+      <label>Nombre actuel de personnes présentes<input id="a-n" type="number" min="0" max="200" placeholder="Ex : 24"></label>
+      <div class="err" id="a-err"></div>
+      <button class="btn" type="submit">Mettre à jour</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<div id="modal"><div class="box2" id="det"></div></div>
+
+<script>
+const PLANS=[
+ {id:"mensuel",nom:"Mensuel",prix:60,per:"mois",duree:"1 mois",av:["Accès illimité","Sans engagement"]},
+ {id:"trimestriel",nom:"Trimestriel",prix:150,per:"3 mois",duree:"3 mois",av:["Accès illimité","1 séance coaching"]},
+ {id:"annuel",nom:"Annuel",prix:500,per:"an",duree:"12 mois",av:["Accès illimité","Coaching inclus","2 mois offerts"]},
+ {id:"etudiant",nom:"Étudiant",prix:40,per:"mois",duree:"1 mois",av:["Accès aux heures creuses","Sur justificatif"]}
+];
+const COURS0=[
+ {id:1,nom:"Yoga",date:"Lundi 07/12/2026",heure:"18:00 - 19:00",coach:"Sarra B.",niv:"Tous niveaux",places:12,salle:"Salle A"},
+ {id:2,nom:"Zumba",date:"Mardi 08/12/2026",heure:"19:00 - 20:00",coach:"Mehdi K.",niv:"Débutant",places:20,salle:"Salle B"},
+ {id:3,nom:"CrossFit",date:"Mercredi 09/12/2026",heure:"07:30 - 08:30",coach:"Anis T.",niv:"Avancé",places:1,salle:"Zone training"},
+ {id:4,nom:"Pilates",date:"Jeudi 10/12/2026",heure:"17:30 - 18:30",coach:"Ines H.",niv:"Intermédiaire",places:14,salle:"Salle A"},
+ {id:5,nom:"Spinning",date:"Vendredi 11/12/2026",heure:"18:30 - 19:15",coach:"Yassine M.",niv:"Tous niveaux",places:18,salle:"Salle vélo"},
+ {id:6,nom:"Boxe",date:"Samedi 12/12/2026",heure:"10:00 - 11:00",coach:"Karim L.",niv:"Intermédiaire",places:0,salle:"Ring"}
+];
+const KEY="sallefit_mvp3",CAP=60;
+const PAY0=[
+ {ref:"PAY-001",dem:0,adherent:"Sarra Ben Salah",formule:"Mensuel",montant:60,statut:"Payé"},
+ {ref:"PAY-002",dem:0,adherent:"Mohamed Trabelsi",formule:"Trimestriel",montant:150,statut:"En attente"},
+ {ref:"PAY-003",dem:0,adherent:"Ines Gharbi",formule:"Annuel",montant:500,statut:"Payé"},
+ {ref:"PAY-004",dem:0,adherent:"Yassine Mejri",formule:"Étudiant",montant:40,statut:"En attente"}
+];
+let S={membre:null,comptes:[],dispo:{mensuel:true,trimestriel:true,annuel:true,etudiant:true},demandes:[],paiements:JSON.parse(JSON.stringify(PAY0)),resas:[],cours:JSON.parse(JSON.stringify(COURS0)),aff:null};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=x}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toLocaleDateString("fr-FR");
+const planOf=n=>PLANS.find(p=>p.nom===n);
+
+/* Navigation */
+const TABS=[["compte","Compte"],["formules","Formules"],["souscrire","Souscription"],["paiements","Paiements"],["cours","Cours"],["resa","Réservations"],["affluence","Affluence"]];
+let cur="compte";
+function go(t){
+  if(t!=="compte"&&!S.membre){t="compte";setTimeout(()=>{$("c-info").innerHTML=`<div class="ok" style="background:#713f12;border-color:#fde68a;margin:0 0 14px">🔒 Connectez-vous ou créez un compte pour accéder à cette page.</div>`},0)}
+  cur=t;
+  document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));
+  $("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===t?'on':''}" data-t="${k}">${l}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+  render();
+}
+function badge(s){const c={"En attente":"b-att","Validée":"b-val","Refusée":"b-ref","Payé":"b-val","À payer":"b-att"}[s]||"b-att";return `<span class="badge ${c}">${s}</span>`}
+
+/* 7 Compte */
+$("f-compte").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nom=$("c-nom").value.trim(),email=$("c-email").value.trim().toLowerCase(),pw=$("c-pw").value;
+  if(!nom||!/^\S+@\S+\.\S+$/.test(email)||pw.length<6){$("c-err").textContent="Nom, e-mail valide et mot de passe (6 caractères min.) sont obligatoires.";return}
+  if(S.comptes.find(c=>c.email===email)){$("c-err").textContent="Cette adresse e-mail est déjà utilisée. Inscription refusée.";$("c-msg").innerHTML="";return}
+  $("c-err").textContent="";
+  S.comptes.push({nom,email,pw});save();
+  $("c-msg").innerHTML=`<div class="ok">✅ Compte créé pour ${esc(nom)}. Vous pouvez maintenant vous connecter.</div>`;
+  e.target.reset();
+});
+$("f-login").addEventListener("submit",e=>{
+  e.preventDefault();
+  const email=$("l-email").value.trim().toLowerCase(),pw=$("l-pw").value;
+  const c=S.comptes.find(x=>x.email===email&&x.pw===pw);
+  if(!c){$("l-err").textContent="E-mail ou mot de passe incorrect.";return}
+  $("l-err").textContent="";S.membre={nom:c.nom,email:c.email};save();e.target.reset();
+  $("c-info").innerHTML="";$("c-msg").innerHTML="";go("formules");
+});
+function logout(){S.membre=null;save();$("c-info").innerHTML="";go("compte")}
+
+/* 8 Formules */
+function renderPlans(){
+  const t0=performance.now();
+  const dispo=PLANS.filter(p=>S.dispo[p.id]);
+  $("plans").innerHTML=dispo.length?dispo.map(p=>`<div class="card" style="display:flex;flex-direction:column"><h3>${p.nom}</h3>
+   <div class="price">${p.prix} DT <small>/ ${p.per}</small></div><div class="row">⏱️ Durée : <b>${p.duree}</b></div>
+   <ul style="flex:1">${p.av.map(a=>`<li>${a}</li>`).join("")}</ul><button class="btn" data-p="${p.id}">Souscrire</button></div>`).join("")
+   :`<div class="card" style="grid-column:1/-1"><b>Aucune formule d'abonnement n'est disponible pour le moment.</b><div class="row">Revenez plus tard ou contactez l'accueil de la salle.</div></div>`;
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{go("souscrire");$("sub-plan").value=b.dataset.p});
+  $("dispo").innerHTML=PLANS.map(p=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" data-d="${p.id}" ${S.dispo[p.id]?"checked":""}>${p.nom}</label>`).join("");
+  document.querySelectorAll("[data-d]").forEach(c=>c.onchange=()=>{S.dispo[c.dataset.d]=c.checked;save();render()});
+  $("sub-plan").innerHTML=dispo.map(p=>`<option value="${p.id}">${p.nom} – ${p.prix} DT / ${p.per}</option>`).join("");
+  const ms=Math.round(performance.now()-t0);
+  $("loadtime").textContent="⚡ Liste chargée en "+ms+" ms (objectif : moins de 3 secondes).";
+}
+
+/* 9 Souscription */
+$("f-sub").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!S.membre){$("sub-err").textContent="Créez d'abord votre compte adhérent (onglet Compte).";return}
+  $("sub-err").textContent="";
+  const p=PLANS.find(x=>x.id===$("sub-plan").value);
+  if(!p){$("sub-err").textContent="Aucune formule disponible.";return}
+  const r={id:S.demandes.length+1,formule:p.nom,prix:p.prix,date:today(),statut:"En attente"};
+  S.demandes.push(r);save();
+  $("sub-msg").innerHTML=`<div class="ok">✅ Demande #${r.id} envoyée pour la formule <b>${p.nom}</b>. Statut : <b>En attente</b>.</div>`;
+  render();
+});
+function renderSub(){
+  $("sub-rows").innerHTML=S.demandes.length?S.demandes.map(r=>`<tr><td>#${r.id}</td><td>${r.formule}</td><td>${r.date}</td><td>${badge(r.statut)}</td>
+   <td>${r.statut==="En attente"?`<button class="btn sec2" data-i="${r.id}" data-s="Validée">Valider</button> <button class="btn sec2" data-i="${r.id}" data-s="Refusée">Refuser</button>`:""}</td></tr>`).join("")
+   :`<tr><td colspan="5" class="empty">Aucune demande pour le moment.</td></tr>`;
+  document.querySelectorAll("#sub-rows [data-s]").forEach(b=>b.onclick=()=>{
+    const r=S.demandes.find(x=>x.id==b.dataset.i);r.statut=b.dataset.s;
+    if(r.statut==="Validée"&&!S.paiements.find(p=>p.dem===r.id)){
+      const d=new Date();d.setDate(d.getDate()+7);
+      S.paiements.push({ref:"PAY-"+String(S.paiements.length+1).padStart(3,"0"),dem:r.id,adherent:S.membre?S.membre.nom:"Adhérent",formule:r.formule,montant:r.prix,echeance:d.toLocaleDateString("fr-FR"),statut:"En attente"});
+    }
+    save();render();
+  });
+}
+
+/* 10 Paiements */
+let payF="Tous";
+function renderPay(){
+  const att=S.paiements.filter(p=>p.statut==="En attente");
+  const paye=S.paiements.filter(p=>p.statut==="Payé").reduce((a,p)=>a+p.montant,0);
+  const reste=att.reduce((a,p)=>a+p.montant,0);
+  $("pay-sum").innerHTML=`<div class="card"><div class="row">Total encaissé</div><div class="price">${paye} DT</div></div>
+   <div class="card"><div class="row">En attente (${att.length} paiement${att.length>1?"s":""})</div><div class="price" style="color:#fde68a">${reste} DT</div></div>`;
+  $("pay-filter").innerHTML=["Tous","En attente","Payé"].map(f=>`<button class="btn ${f===payF?"":"sec2"}" data-f="${f}">${f}</button>`).join("");
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{payF=b.dataset.f;renderPay()});
+  const list=S.paiements.filter(p=>payF==="Tous"||p.statut===payF);
+  $("pay-rows").innerHTML=list.length?list.map(p=>`<tr style="${p.statut==="En attente"?"background:#713f1233":""}"><td>${p.ref}</td><td>${esc(p.adherent)}</td><td>${p.formule}</td><td>${p.montant} DT</td><td>${badge(p.statut)}</td>
+   <td>${p.statut==="En attente"?`<button class="btn sec2" data-r="${p.ref}">Marquer payé</button>`:""}</td></tr>`).join("")
+   :`<tr><td colspan="6" class="empty">Aucun paiement à afficher.</td></tr>`;
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.paiements.find(p=>p.ref===b.dataset.r).statut="Payé";save();render()});
+}
+
+/* 11 Cours */
+function renderCours(){
+  $("cours").innerHTML=S.cours.map(c=>`<button class="card" style="text-align:left;color:inherit;font:inherit;cursor:pointer" data-c="${c.id}">
+   <h3>${c.nom} ${c.places<1?'<span class="badge b-ref" style="margin-left:6px">Complet</span>':""}</h3><div class="row">📅 <b>${c.date}</b></div><div class="row">🕒 <b>${c.heure}</b></div>
+   <div class="row" style="color:var(--ac)">Voir les détails →</div></button>`).join("");
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCours(+b.dataset.c));
+}
+function openCours(id){
+  const c=S.cours.find(x=>x.id===id),deja=S.resas.find(r=>r.cid===id);
+  $("det").innerHTML=`<h3>${c.nom}</h3><div class="row">📅 <b>${c.date}</b></div><div class="row">🕒 <b>${c.heure}</b></div>
+   <div class="row">👤 Coach : <b>${c.coach}</b></div><div class="row">🎯 Niveau : <b>${c.niv}</b></div>
+   <div class="row">👥 Places disponibles : <b>${c.places}</b></div><div class="row">📍 Lieu : <b>${c.salle}</b></div>
+   <div class="err" id="m-err" style="margin-top:10px"></div>
+   <div id="m-ok"></div>
+   <button class="btn" id="m-res" ${deja?"disabled":""}>${deja?"Déjà réservé":"Réserver une place"}</button>
+   <button class="btn sec2" id="m-cl">Fermer</button>`;
+  $("modal").classList.add("on");
+  $("m-cl").onclick=()=>{$("modal").classList.remove("on");render()};
+  $("m-res").onclick=()=>{
+    if(!S.membre){$("m-err").textContent="Connectez-vous pour réserver.";return}
+    if(c.places<1){$("m-err").textContent="❌ Ce cours est complet : réservation refusée.";return}
+    c.places--;S.resas.push({cid:c.id,nom:c.nom,date:c.date,heure:c.heure});save();
+    $("m-err").textContent="";
+    $("m-ok").innerHTML=`<div class="ok" style="margin-bottom:10px">✅ Réservation confirmée pour <b>${c.nom}</b>, ${c.date} à ${c.heure.split(" ")[0]}. Places restantes : ${c.places}.</div>`;
+    $("m-res").disabled=true;$("m-res").textContent="Déjà réservé";
+    $("m-cl").textContent="Voir mes réservations";$("m-cl").onclick=()=>{$("modal").classList.remove("on");go("resa")};
+  };
+}
+$("modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("on")};
+
+/* 12 Reservations */
+function renderResa(){
+  $("resa-rows").innerHTML=S.resas.length?S.resas.map(r=>`<tr><td>${r.nom}</td><td>${r.date}</td><td>${r.heure}</td><td><button class="btn sec2" data-a="${r.cid}">Annuler</button></td></tr>`).join("")
+   :`<tr><td colspan="4" class="empty">Aucune réservation. Ouvrez un cours pour réserver une place.</td></tr>`;
+  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.a;S.cours.find(c=>c.id===id).places++;S.resas=S.resas.filter(r=>r.cid!==id);save();render();
+  });
+}
+
+/* 13/14 Affluence */
+$("f-aff").addEventListener("submit",e=>{
+  e.preventDefault();
+  const raw=$("a-n").value.trim(),n=Number(raw);
+  if(raw===""||!Number.isInteger(n)||n<0||n>200){$("a-err").textContent="Saisissez un nombre entier entre 0 et 200.";return}
+  $("a-err").textContent="";
+  const d=new Date();
+  S.aff={n,date:d.toLocaleDateString("fr-FR"),heure:d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})};
+  save();e.target.reset();render();
+});
+function renderAff(){
+  if(!S.aff)return;
+  $("a-val").textContent=S.aff.n;
+  const p=Math.min(100,Math.round(S.aff.n/CAP*100));$("a-bar").style.width=p+"%";
+  const l=p<40?["Faible affluence","t-low"]:p<75?["Affluence modérée","t-mid"]:["Forte affluence","t-high"];
+  $("a-tag").textContent=l[0]+" ("+p+"%)";$("a-tag").className="badge "+l[1];
+  $("a-time").textContent="Dernière mise à jour : "+S.aff.date+" à "+S.aff.heure;
+}
+
+function render(){
+  $("who").innerHTML=S.membre?`👤 ${esc(S.membre.nom)} <button class="btn sec2" style="padding:4px 10px;margin-left:8px" id="lo">Se déconnecter</button>`:"Non connecté";
+  if($("lo"))$("lo").onclick=logout;
+  document.querySelectorAll("#nav button").forEach(b=>{if(b.dataset.t!=="compte")b.style.display=S.membre?"":"none"});
+  renderPlans();renderSub();renderPay();renderCours();renderResa();renderAff();
+}
+go("compte");
+</script>
+</body>
+</html>
